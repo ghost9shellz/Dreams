@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知命 - 智能八字测算系统</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入中文字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0f766e',
+                        secondary: '#f8f5e6',
+                        accent: '#d4af37',
+                        dark: '#1e293b',
+                    },
+                    fontFamily: {
+                        'chinese-title': ['Ma Shan Zheng', 'STKaiti', 'KaiTi', '楷体', 'cursive'],
+                        'chinese-body': ['Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Arial', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .bg-gradient-primary {
+                background: linear-gradient(135deg, #0f766e 0%, #138883 100%);
+            }
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(15, 118, 110, 0.1), 0 4px 6px -2px rgba(15, 118, 110, 0.05);
+            }
+            .input-focus {
+                @apply focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-chinese-body bg-secondary min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-gradient-primary text-white py-4 shadow-md">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="flex justify-between items-center">
+                <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-chinese-title">知命</h1>
+                <p class="text-sm md:text-base opacity-80">明辨五行 · 洞悉八字 · 解读八卦 · 融合星座 · 场景调理</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 md:px-8 py-8 md:py-12">
+        <!-- 介绍卡片 -->
+        <div class="mb-8 bg-white rounded-xl p-6 card-shadow">
+            <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-chinese-title text-primary mb-4">八字测算</h2>
+            <p class="text-dark/80 mb-2">八字，也叫四柱，是根据出生的年、月、日、时推算出的天干地支组合，包含了人生的基本信息；八卦是五行的延伸，星座对应不同五行属性，结合具体生活场景（如书桌、卧室床等）可给出针对性的五行调理建议。</p>
+            <p class="text-dark/80">请准确填写你的姓名、性别和出生信息，我们将为你计算八字、分析五行分布，并结合性别、八卦、星座给出基础解读；你可后续选择具体生活场景，查看该场景下的专属调理建议。</p>
+        </div>
+
+        <!-- 输入表单 -->
+        <div class="bg-white rounded-xl p-6 md:p-8 card-shadow mb-8 transform transition-all duration-300 hover:scale-[1.01]">
+            <form id="baziForm" class="space-y-6">
+                <!-- 姓名输入项 -->
+                <div>
+                    <label for="userName" class="block text-sm font-medium text-dark/70 mb-1">您的姓名</label>
+                    <input type="text" id="userName" placeholder="请输入真实姓名（如：张三）" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all"
+                           required>
+                </div>
+
+                <!-- 新增：性别输入项 -->
+                <div>
+                    <label class="block text-sm font-medium text-dark/70 mb-1">您的性别</label>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <label class="inline-flex items-center cursor-pointer flex-1">
+                            <input type="radio" name="gender" value="male" checked class="sr-only peer">
+                            <div class="w-5 h-5 border border-primary rounded-full peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center">
+                                <div class="w-2 h-2 bg-white rounded-full hidden peer-checked:block"></div>
+                            </div>
+                            <span class="ml-2 text-dark">男</span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer flex-1">
+                            <input type="radio" name="gender" value="female" class="sr-only peer">
+                            <div class="w-5 h-5 border border-primary rounded-full peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center">
+                                <div class="w-2 h-2 bg-white rounded-full hidden peer-checked:block"></div>
+                            </div>
+                            <span class="ml-2 text-dark">女</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 历法选择 -->
+                <div class="flex items-center space-x-4">
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" name="calendarType" value="solar" checked class="sr-only peer">
+                        <div class="w-5 h-5 border border-primary rounded-full peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center">
+                            <div class="w-2 h-2 bg-white rounded-full hidden peer-checked:block"></div>
+                        </div>
+                        <span class="ml-2 text-dark">公历</span>
+                    </label>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="radio" name="calendarType" value="lunar" class="sr-only peer">
+                        <div class="w-5 h-5 border border-primary rounded-full peer-checked:bg-primary peer-checked:border-primary flex items-center justify-center">
+                            <div class="w-2 h-2 bg-white rounded-full hidden peer-checked:block"></div>
+                        </div>
+                        <span class="ml-2 text-dark">农历</span>
+                    </label>
+                </div>
+
+                <!-- 出生日期输入 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label for="birthYear" class="block text-sm font-medium text-dark/70 mb-1">出生年份</label>
+                        <select id="birthYear" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all" required>
+                            <!-- 年份选项由JS生成 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="birthMonth" class="block text-sm font-medium text-dark/70 mb-1">出生月份</label>
+                        <select id="birthMonth" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all" required>
+                            <!-- 月份选项由JS生成 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="birthDay" class="block text-sm font-medium text-dark/70 mb-1">出生日期</label>
+                        <select id="birthDay" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all" required>
+                            <!-- 日期选项由JS生成 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="birthHour" class="block text-sm font-medium text-dark/70 mb-1">出生时辰</label>
+                        <select id="birthHour" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all" required>
+                            <option value="0">子时 (23:00-01:00)</option>
+                            <option value="1">丑时 (01:00-03:00)</option>
+                            <option value="2">寅时 (03:00-05:00)</option>
+                            <option value="3">卯时 (05:00-07:00)</option>
+                            <option value="4">辰时 (07:00-09:00)</option>
+                            <option value="5">巳时 (09:00-11:00)</option>
+                            <option value="6">午时 (11:00-13:00)</option>
+                            <option value="7">未时 (13:00-15:00)</option>
+                            <option value="8">申时 (15:00-17:00)</option>
+                            <option value="9">酉时 (17:00-19:00)</option>
+                            <option value="10">戌时 (19:00-21:00)</option>
+                            <option value="11">亥时 (21:00-23:00)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button type="submit" id="calculateBtn" class="bg-gradient-primary text-white px-8 py-3 rounded-lg font-medium transition-all hover:scale-105 hover:shadow-lg flex items-center justify-center">
+                        <i class="fas fa-calculator mr-2"></i>
+                        <span>开始测算</span>
+                    </button>
+                    <button type="reset" class="border border-primary text-primary px-8 py-3 rounded-lg font-medium transition-all hover:bg-primary/5 flex items-center justify-center">
+                        <i class="fas fa-refresh mr-2"></i>
+                        <span>重置信息</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 结果展示区 -->
+        <div id="resultArea" class="hidden opacity-0 transition-all duration-500 bg-white rounded-xl p-6 md:p-8 card-shadow">
+            <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-chinese-title text-primary mb-6 text-center">你的八字结果</h2>
+            
+            <!-- 八字+星座+性别卡片 -->
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-8">
+                <div class="bg-secondary rounded-lg p-4 text-center">
+                    <p class="text-sm text-dark/70 mb-1">年柱</p>
+                    <p id="yearPillar" class="text-xl font-bold text-primary">——</p>
+                </div>
+                <div class="bg-secondary rounded-lg p-4 text-center">
+                    <p class="text-sm text-dark/70 mb-1">月柱</p>
+                    <p id="monthPillar" class="text-xl font-bold text-primary">——</p>
+                </div>
+                <div class="bg-secondary rounded-lg p-4 text-center">
+                    <p class="text-sm text-dark/70 mb-1">日柱</p>
+                    <p id="dayPillar" class="text-xl font-bold text-primary">——</p>
+                </div>
+                <div class="bg-secondary rounded-lg p-4 text-center">
+                    <p class="text-sm text-dark/70 mb-1">时柱</p>
+                    <p id="hourPillar" class="text-xl font-bold text-primary">——</p>
+                </div>
+                <!-- 星座卡片 -->
+                <div class="bg-accent/10 rounded-lg p-4 text-center">
+                    <p class="text-sm text-dark/70 mb-1">星座</p>
+                    <p id="constellation" class="text-xl font-bold text-accent">——</p>
+                </div>
+                <!-- 性别卡片 -->
+                <div class="bg-pink-50 rounded-lg p-4 text-center">
+                    <p class="text-sm text-dark/70 mb-1">性别</p>
+                    <p id="genderDisplay" class="text-xl font-bold text-pink-500">——</p>
+                </div>
+            </div>
+
+            <!-- 五行+八卦+星座+性别分析 -->
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-dark mb-3">五行分布分析</h3>
+                <div id="fiveElements" class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+                    <!-- 五行项由JS生成 -->
+                </div>
+                
+                <!-- 五行缺失分析 -->
+                <div id="elementShortage" class="bg-primary/5 rounded-lg p-4 mt-4">
+                    <p class="text-dark/80 font-medium mb-2"><i class="fas fa-star text-accent mr-2"></i>五行缺失判断</p>
+                    <p id="shortageDesc" class="text-dark/80 text-sm"></p>
+                </div>
+
+                <!-- 性别与五行关联分析 -->
+                <div id="genderAnalysis" class="bg-pink-50 rounded-lg p-4 mt-4">
+                    <p class="text-dark/80 font-medium mb-2"><i class="fas fa-venus-mars text-pink-500 mr-2"></i>性别与五行关联解读</p>
+                    <div id="genderDesc" class="text-dark/80 text-sm space-y-2"></div>
+                </div>
+
+                <!-- 八卦与五行关联分析 -->
+                <div id="baguaAnalysis" class="bg-accent/5 rounded-lg p-4 mt-4">
+                    <p class="text-dark/80 font-medium mb-2"><i class="fas fa-yin-yang text-accent mr-2"></i>八卦与五行关联解读</p>
+                    <div id="baguaDesc" class="text-dark/80 text-sm space-y-2"></div>
+                </div>
+
+                <!-- 星座与五行关联分析 -->
+                <div id="constellationAnalysis" class="bg-purple-50 rounded-lg p-4 mt-4">
+                    <p class="text-dark/80 font-medium mb-2"><i class="fas fa-star-of-david text-purple-500 mr-2"></i>星座与五行关联解读</p>
+                    <div id="constellationDesc" class="text-dark/80 text-sm space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- 移到结果区的：场景选择+场景化五行修补建议 -->
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-dark mb-3">选择生活场景查看专属调理建议</h3>
+                <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                    <select id="lifeScene" class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all flex-1" required>
+                        <option value="" disabled selected>请选择场景</option>
+                        <option value="desk">书桌/办公区</option>
+                        <option value="bed">卧室床/休息区</option>
+                        <option value="livingroom">客厅/活动区</option>
+                        <option value="kitchen">厨房/饮食区</option>
+                        <option value="entrance">入户门/玄关</option>
+                        <option value="balcony">阳台/采光区</option>
+                        <option value="car">车内/出行空间</option>
+                        <option value="custom">自定义场景</option>
+                    </select>
+                    <!-- 自定义场景输入框 -->
+                    <input type="text" id="customScene" placeholder="自定义场景（如：书房飘窗）" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg input-focus transition-all flex-1 hidden"
+                           disabled>
+                    <!-- 场景查询按钮 -->
+                    <button id="sceneQueryBtn" class="bg-primary text-white px-4 py-2 rounded-lg font-medium transition-all hover:scale-105 flex items-center justify-center flex-1 sm:flex-none sm:w-32">
+                        <i class="fas fa-search mr-1"></i>
+                        <span>查看建议</span>
+                    </button>
+                </div>
+                
+                <!-- 场景建议展示区 -->
+                <div id="sceneSuggestionArea" class="hidden bg-secondary rounded-lg p-4">
+                    <h4 class="text-base font-medium text-dark mb-2" id="sceneTitle">【书桌/办公区】五行修补建议</h4>
+                    <p id="sceneContent" class="text-dark/80 text-sm"></p>
+                </div>
+            </div>
+
+            <!-- 结合姓名+性别+八卦+星座的综合修补建议 -->
+            <div class="mb-6">
+                <h3 class="text-lg font-medium text-dark mb-3">综合五行修补建议（姓名+性别+八卦+星座）</h3>
+                <div id="nameSuggestion" class="bg-secondary rounded-lg p-4">
+                    <p id="suggestionContent" class="text-dark/80 text-sm"></p>
+                </div>
+            </div>
+
+            <!-- 结果说明 -->
+            <div class="bg-primary/5 rounded-lg p-4 mt-6">
+                <p class="text-dark/80 text-sm">
+                    <i class="fas fa-info-circle text-primary mr-2"></i>
+                    注：以上结果基于传统八字+八卦+星座+性别+场景算法推算，仅供参考。五行强弱、场景调理建议仅为基础分析，如需深入解读，建议咨询专业命理师/风水师。
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white/80 py-6 mt-12">
+        <div class="container mx-auto px-4 md:px-8 text-center text-sm">
+            <p>© 2025 知命 - 智能八字测算系统</p>
+            <p class="mt-2">本工具仅为传统文化展示，不构成任何人生决策建议</p>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * 全局变量存储测算结果，供场景查询使用
+         */
+        let globalBaziResult = null;      // 八字测算结果
+        let globalUserName = '';           // 用户姓名
+        let globalGender = '';             // 用户性别
+        let globalConstellation = null;    // 星座信息
+        let globalShortageInfo = null;     // 五行缺失分析
+
+        /**
+         * 页面加载完成后初始化所有功能模块
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded 事件触发');
+            console.log('DOM已加载，开始初始化');
+            initDateSelectors();     // 初始化日期选择器
+            initSceneInput();         // 初始化场景输入控制
+            initBaziCalculator();     // 初始化八字计算器
+            initSceneQuery();         // 初始化场景查询功能
+            console.log('所有初始化完成');
+        });
+
+        /**
+         * 初始化场景输入控制（自定义场景显隐控制）
+         */
+        function initSceneInput() {
+            const sceneSelect = document.getElementById('lifeScene');
+            const customSceneInput = document.getElementById('customScene');
+            
+            if (!sceneSelect || !customSceneInput) return; // 元素存在性检查
+            
+            sceneSelect.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customSceneInput.classList.remove('hidden');
+                    customSceneInput.disabled = false;
+                    customSceneInput.required = true;
+                } else {
+                    customSceneInput.classList.add('hidden');
+                    customSceneInput.disabled = true;
+                    customSceneInput.required = false;
+                    customSceneInput.value = '';
+                }
+            });
+        }
+
+        /**
+         * 初始化日期选择器
+         * 生成年份、月份和日期选项，并处理联动更新
+         */
+        function initDateSelectors() {
+            console.log('initDateSelectors 开始执行');
+            
+            // 获取日期选择器元素
+            const yearSelect = document.getElementById('birthYear');
+            const monthSelect = document.getElementById('birthMonth');
+            const daySelect = document.getElementById('birthDay');
+            
+            console.log('yearSelect:', yearSelect);
+            console.log('monthSelect:', monthSelect);
+            console.log('daySelect:', daySelect);
+            
+            if (!yearSelect || !monthSelect || !daySelect) {
+                console.error('日期选择框元素未找到');
+                return;
+            }
+
+            /**
+             * 生成年份选项（1950-2025）
+             */
+            function generateYears() {
+                yearSelect.innerHTML = '';
+                for (let year = 2025; year >= 1950; year--) {
+                    const option = document.createElement('option');
+                    option.value = year;
+                    option.textContent = `${year} 年`;
+                    yearSelect.appendChild(option);
+                }
+                console.log('生成了', yearSelect.options.length, '个年份选项');
+            }
+
+            /**
+             * 生成月份选项（1-12）
+             */
+            function generateMonths() {
+                monthSelect.innerHTML = '';
+                for (let month = 1; month <= 12; month++) {
+                    const option = document.createElement('option');
+                    option.value = month;
+                    option.textContent = `${month} 月`;
+                    monthSelect.appendChild(option);
+                }
+                console.log('生成了', monthSelect.options.length, '个月份选项');
+            }
+
+            /**
+             * 更新日期选项
+             * @param {number} days - 当月天数
+             */
+            function updateDayOptions(days) {
+                daySelect.innerHTML = '';
+                for (let day = 1; day <= days; day++) {
+                    const option = document.createElement('option');
+                    option.value = day;
+                    option.textContent = `${day} 日`;
+                    daySelect.appendChild(option);
+                }
+            }
+
+            /**
+             * 计算指定年月的天数
+             * @param {number} year - 年份
+             * @param {number} month - 月份（1-12）
+             * @returns {number} 当月天数
+             */
+            function getDaysInMonth(year, month) {
+                // 月份从1开始，Date对象月份从0开始
+                return new Date(year, month, 0).getDate();
+            }
+
+            // 初始化生成日期选项
+            generateYears();
+            generateMonths();
+            // 设置默认选中值（第一个选项）
+            yearSelect.selectedIndex = 0;
+            monthSelect.selectedIndex = 0;
+            // 默认显示当前选中年月的天数
+            updateDayOptions(getDaysInMonth(
+                parseInt(yearSelect.value), 
+                parseInt(monthSelect.value)
+            ));
+
+            // 监听年份变化，更新日期选项
+            yearSelect.addEventListener('change', function() {
+                const year = parseInt(this.value);
+                const month = parseInt(monthSelect.value);
+                updateDayOptions(getDaysInMonth(year, month));
+            });
+
+            // 监听月份变化，更新日期选项
+            monthSelect.addEventListener('change', function() {
+                const year = parseInt(yearSelect.value);
+                const month = parseInt(this.value);
+                updateDayOptions(getDaysInMonth(year, month));
+            });
+        }
+
+        /**
+         * 初始化八字计算器
+         * 处理表单提交、八字计算和结果渲染
+         */
+        function initBaziCalculator() {
+            const form = document.getElementById('baziForm');
+            const resultArea = document.getElementById('resultArea');
+            
+            if (!form || !resultArea) return;
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 显示加载状态
+                const calculateBtn = document.getElementById('calculateBtn');
+                if (calculateBtn) {
+                    calculateBtn.disabled = true;
+                    calculateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i><span>测算中...</span>';
+                }
+                
+                // 模拟计算延迟
+                setTimeout(function() {
+                    // 获取表单数据
+                    const userNameInput = document.getElementById('userName');
+                    globalUserName = userNameInput ? userNameInput.value.trim() : '';
+                    
+                    const genderRadios = document.querySelectorAll('input[name="gender"]');
+                    let selectedGender = 'male';
+                    genderRadios.forEach(radio => {
+                        if (radio.checked) selectedGender = radio.value;
+                    });
+                    globalGender = selectedGender;
+                    const genderText = globalGender === 'male' ? '男' : '女';
+                    
+                    const calendarRadios = document.querySelectorAll('input[name="calendarType"]');
+                    let calendarType = 'solar';
+                    calendarRadios.forEach(radio => {
+                        if (radio.checked) calendarType = radio.value;
+                    });
+                    
+                    const yearSelect = document.getElementById('birthYear');
+                    const monthSelect = document.getElementById('birthMonth');
+                    const daySelect = document.getElementById('birthDay');
+                    const hourSelect = document.getElementById('birthHour');
+                    
+                    const year = yearSelect ? parseInt(yearSelect.value) : 2000;
+                    const month = monthSelect ? parseInt(monthSelect.value) : 1;
+                    const day = daySelect ? parseInt(daySelect.value) : 1;
+                    const hour = hourSelect ? parseInt(hourSelect.value) : 0;
+                    
+                    // 计算八字
+                    globalBaziResult = calculateBazi(year, month, day, hour, calendarType);
+                    // 计算星座
+                    globalConstellation = getConstellation(month, day);
+                    // 分析五行缺失
+                    globalShortageInfo = analyzeElementShortage(globalBaziResult.wuXingCount);
+                    
+                    // 渲染结果
+                    renderBaziResult(globalBaziResult, globalUserName, genderText, globalConstellation, globalShortageInfo);
+                    
+                    // 显示结果区域
+                    resultArea.classList.remove('hidden');
+                    setTimeout(() => {
+                        resultArea.classList.add('opacity-100');
+                    }, 100);
+                    
+                    // 恢复按钮状态
+                    if (calculateBtn) {
+                        calculateBtn.disabled = false;
+                        calculateBtn.innerHTML = '<i class="fas fa-calculator mr-2"></i><span>开始测算</span>';
+                    }
+                    
+                    // 滚动到结果区域
+                    resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 1000);
+            });
+        }
+
+        /**
+         * 初始化场景查询功能
+         * 处理场景选择和建议生成
+         */
+        function initSceneQuery() {
+            const sceneQueryBtn = document.getElementById('sceneQueryBtn');
+            const sceneSuggestionArea = document.getElementById('sceneSuggestionArea');
+            
+            if (!sceneQueryBtn || !sceneSuggestionArea) return;
+            
+            sceneQueryBtn.addEventListener('click', function() {
+                const sceneSelect = document.getElementById('lifeScene');
+                const customSceneInput = document.getElementById('customScene');
+                
+                if (!sceneSelect) return;
+                
+                // 验证场景选择
+                if (!sceneSelect.value) {
+                    alert('请先选择生活场景！');
+                    return;
+                }
+                
+                // 获取场景名称
+                const sceneType = sceneSelect.value;
+                const customScene = customSceneInput ? customSceneInput.value.trim() : '';
+                const sceneName = sceneType === 'custom' ? (customScene || '自定义场景') : getSceneName(sceneType);
+                
+                // 生成场景建议
+                const sceneContent = generateSceneSuggestion(sceneType, sceneName, 
+                    globalBaziResult ? globalBaziResult.wuXingCount : {金:1,木:1,水:1,火:1,土:1}, 
+                    globalShortageInfo || {shortage:[], weak:[], strong:[]}, 
+                    globalConstellation || {name:'水瓶座', element:'水'}, 
+                    globalGender || 'male');
+                
+                // 更新场景标题和内容
+                const sceneTitle = document.getElementById('sceneTitle');
+                const sceneContentEl = document.getElementById('sceneContent');
+                if (sceneTitle) sceneTitle.textContent = `【${sceneName}】五行修补建议`;
+                if (sceneContentEl) sceneContentEl.innerHTML = sceneContent;
+                
+                // 显示场景建议区域
+                sceneSuggestionArea.classList.remove('hidden');
+                
+                // 滚动到场景建议区域
+                sceneSuggestionArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+
+        /**
+         * 获取场景类型的中文名称
+         * @param {string} sceneType - 场景类型
+         * @returns {string} 场景中文名称
+         */
+        function getSceneName(sceneType) {
+            const sceneMap = {
+                'desk': '书桌/办公区',
+                'bed': '卧室床/休息区',
+                'livingroom': '客厅/活动区',
+                'kitchen': '厨房/饮食区',
+                'entrance': '入户门/玄关',
+                'balcony': '阳台/采光区',
+                'car': '车内/出行空间'
+            };
+            return sceneMap[sceneType] || '自定义场景';
+        }
+
+        // 八字计算函数（简化版）
+        function calculateBazi(year, month, day, hour, calendarType) {
+            // 天干数组
+            const tianGan = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+            // 地支数组
+            const diZhi = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+            // 五行对应
+            const wuXing = {
+                '甲': '木', '乙': '木', '丙': '火', '丁': '火', '戊': '土', 
+                '己': '土', '庚': '金', '辛': '金', '壬': '水', '癸': '水',
+                '子': '水', '丑': '土', '寅': '木', '卯': '木', '辰': '土', 
+                '巳': '火', '午': '火', '未': '土', '申': '金', '酉': '金', 
+                '戌': '土', '亥': '水'
+            };
+
+            // 简化计算：基于年份、月份、日期、时辰的取模运算
+            const yearTGIndex = (year - 1900) % 10;
+            const yearDZIndex = (year - 1900) % 12;
+            const monthTGIndex = (month + year) % 10;
+            const monthDZIndex = (month + 2) % 12;
+            const dayTGIndex = (day + month) % 10;
+            const dayDZIndex = (day + 4) % 12;
+            const hourTGIndex = (hour + day) % 10;
+            const hourDZIndex = hour % 12;
+
+            // 生成四柱
+            const yearPillar = tianGan[yearTGIndex] + diZhi[yearDZIndex];
+            const monthPillar = tianGan[monthTGIndex] + diZhi[monthDZIndex];
+            const dayPillar = tianGan[dayTGIndex] + diZhi[dayDZIndex];
+            const hourPillar = tianGan[hourTGIndex] + diZhi[hourDZIndex];
+
+            // 收集所有天干地支，用于五行分析
+            const allElements = [
+                tianGan[yearTGIndex], diZhi[yearDZIndex],
+                tianGan[monthTGIndex], diZhi[monthDZIndex],
+                tianGan[dayTGIndex], diZhi[dayDZIndex],
+                tianGan[hourTGIndex], diZhi[hourDZIndex]
+            ];
+
+            // 统计五行数量
+            const wuXingCount = {
+                '金': 0, '木': 0, '水': 0, '火': 0, '土': 0
+            };
+
+            allElements.forEach(item => {
+                const element = wuXing[item];
+                if (element) {
+                    wuXingCount[element]++;
+                }
+            });
+
+            return {
+                yearPillar,
+                monthPillar,
+                dayPillar,
+                hourPillar,
+                wuXingCount
+            };
+        }
+
+        // 星座计算函数
+        function getConstellation(month, day) {
+            const constellations = [
+                { name: '水瓶座', start: [1, 20], end: [2, 18], element: '水', trait: '创新、独立' },
+                { name: '双鱼座', start: [2, 19], end: [3, 20], element: '水', trait: '感性、包容' },
+                { name: '白羊座', start: [3, 21], end: [4, 19], element: '火', trait: '热情、冲动' },
+                { name: '金牛座', start: [4, 20], end: [5, 20], element: '土', trait: '稳重、务实' },
+                { name: '双子座', start: [5, 21], end: [6, 21], element: '风(木)', trait: '灵活、善变' },
+                { name: '巨蟹座', start: [6, 22], end: [7, 22], element: '水', trait: '敏感、顾家' },
+                { name: '狮子座', start: [7, 23], end: [8, 22], element: '火', trait: '自信、霸气' },
+                { name: '处女座', start: [8, 23], end: [9, 22], element: '土', trait: '细致、完美' },
+                { name: '天秤座', start: [9, 23], end: [10, 23], element: '风(木)', trait: '平衡、优雅' },
+                { name: '天蝎座', start: [10, 24], end: [11, 22], element: '水', trait: '神秘、执着' },
+                { name: '射手座', start: [11, 23], end: [12, 21], element: '火', trait: '自由、乐观' },
+                { name: '摩羯座', start: [12, 22], end: [1, 19], element: '土', trait: '坚韧、自律' }
+            ];
+
+            for (let i = 0; i < constellations.length; i++) {
+                const c = constellations[i];
+                // 处理跨月星座（摩羯座）
+                if (month === c.start[0] && day >= c.start[1]) return c;
+                if (month === c.end[0] && day <= c.end[1]) return c;
+                if (month === 1 && day <= 19 && c.name === '摩羯座') return c;
+            }
+            return constellations[0]; // 默认返回水瓶座
+        }
+
+        // 分析五行缺失
+        function analyzeElementShortage(wuXingCount) {
+            const shortage = [];
+            const weak = [];
+            const strong = [];
+            
+            // 判定规则：数量为0=缺失，数量1=偏弱，数量≥3=偏强
+            for (const [element, count] of Object.entries(wuXingCount)) {
+                if (count === 0) {
+                    shortage.push(element);
+                } else if (count === 1) {
+                    weak.push(element);
+                } else if (count >= 3) {
+                    strong.push(element);
+                }
+            }
+
+            // 生成描述文本
+            let desc = '';
+            if (shortage.length > 0) {
+                desc += `命局中缺失【${shortage.join('、')}】五行；`;
+            } else {
+                desc += '命局五行齐全，无缺失；';
+            }
+            
+            if (weak.length > 0) {
+                desc += ` 【${weak.join('、')}】五行偏弱；`;
+            }
+            
+            if (strong.length > 0) {
+                desc += ` 【${strong.join('、')}】五行偏强。`;
+            }
+            
+            if (shortage.length === 0 && weak.length === 0 && strong.length === 0) {
+                desc += ' 五行分布均衡，是较为理想的命局。';
+            }
+
+            return {
+                shortage,
+                weak,
+                strong,
+                desc
+            };
+        }
+
+        /**
+         * 渲染八字结果
+         * @param {Object} baziResult - 八字测算结果
+         * @param {string} userName - 用户姓名
+         * @param {string} genderText - 用户性别文本
+         * @param {Object} constellation - 星座信息
+         * @param {Object} shortageInfo - 五行缺失分析
+         */
+        function renderBaziResult(baziResult, userName, genderText, constellation, shortageInfo) {
+            // 缓存DOM元素引用
+            const elements = {
+                yearPillar: document.getElementById('yearPillar'),
+                monthPillar: document.getElementById('monthPillar'),
+                dayPillar: document.getElementById('dayPillar'),
+                hourPillar: document.getElementById('hourPillar'),
+                constellation: document.getElementById('constellation'),
+                genderDisplay: document.getElementById('genderDisplay'),
+                fiveElements: document.getElementById('fiveElements'),
+                shortageDesc: document.getElementById('shortageDesc'),
+                genderDesc: document.getElementById('genderDesc'),
+                baguaDesc: document.getElementById('baguaDesc'),
+                constellationDesc: document.getElementById('constellationDesc'),
+                suggestionContent: document.getElementById('suggestionContent')
+            };
+            
+            // 渲染四柱
+            if (elements.yearPillar) elements.yearPillar.textContent = baziResult.yearPillar;
+            if (elements.monthPillar) elements.monthPillar.textContent = baziResult.monthPillar;
+            if (elements.dayPillar) elements.dayPillar.textContent = baziResult.dayPillar;
+            if (elements.hourPillar) elements.hourPillar.textContent = baziResult.hourPillar;
+            
+            // 渲染星座和性别
+            if (elements.constellation) elements.constellation.textContent = constellation.name;
+            if (elements.genderDisplay) elements.genderDisplay.textContent = genderText;
+            
+            // 渲染五行分布
+            if (elements.fiveElements) {
+                const fragment = document.createDocumentFragment();
+                const wuXingColors = {
+                    '金': 'bg-yellow-50 text-yellow-700',
+                    '木': 'bg-green-50 text-green-700',
+                    '水': 'bg-blue-50 text-blue-700',
+                    '火': 'bg-red-50 text-red-700',
+                    '土': 'bg-yellow-100 text-yellow-800'
+                };
+                
+                for (const [element, count] of Object.entries(baziResult.wuXingCount)) {
+                    const elementCard = document.createElement('div');
+                    elementCard.className = `rounded-lg p-3 text-center ${wuXingColors[element]}`;
+                    elementCard.innerHTML = `
+                        <p class="text-sm font-medium">${element}</p>
+                        <p class="text-xl font-bold">${count}</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                            <div class="h-2 rounded-full ${wuXingColors[element].replace('text-', 'bg-').replace('50', '400').replace('100', '400')}" style="width: ${(count/8)*100}%"></div>
+                        </div>
+                    `;
+                    fragment.appendChild(elementCard);
+                }
+                
+                elements.fiveElements.innerHTML = '';
+                elements.fiveElements.appendChild(fragment);
+            }
+            
+            // 渲染五行缺失分析
+            if (elements.shortageDesc) elements.shortageDesc.textContent = shortageInfo.desc;
+            
+            // 渲染性别与五行关联分析
+            if (elements.genderDesc) elements.genderDesc.innerHTML = generateGenderAnalysis(globalGender, baziResult.wuXingCount, shortageInfo);
+            
+            // 渲染八卦与五行关联分析
+            if (elements.baguaDesc) elements.baguaDesc.innerHTML = generateBaguaAnalysis(baziResult.wuXingCount, shortageInfo);
+            
+            // 渲染星座与五行关联分析
+            if (elements.constellationDesc) elements.constellationDesc.innerHTML = generateConstellationAnalysis(constellation, baziResult.wuXingCount, shortageInfo);
+            
+            // 渲染综合建议
+            if (elements.suggestionContent) elements.suggestionContent.textContent = generateComprehensiveSuggestion(userName, genderText, baziResult.wuXingCount, shortageInfo, constellation);
+        }
+
+        // 性别与五行关联分析函数
+        function generateGenderAnalysis(gender, wuXingCount, shortageInfo) {
+            const { shortage, weak, strong } = shortageInfo;
+            const genderText = gender === 'male' ? '男性' : '女性';
+            // 性别五行倾向配置
+            const genderElementTendency = {
+                'male': {
+                    '主五行': '阳刚（金、火）',
+                    '调和五行': '水、木',
+                    '建议': '男性命局宜偏阳刚，金火稍强为佳，水木调和则运势更顺'
+                },
+                'female': {
+                    '主五行': '阴柔（水、木）',
+                    '调和五行': '金、火',
+                    '建议': '女性命局宜偏阴柔，水木稍强为佳，金火调和则运势更顺'
+                }
+            };
+            
+            let genderHtml = '';
+            const tendency = genderElementTendency[gender];
+            
+            // 基础性别五行解读
+            genderHtml += `<p>▌${genderText}五行命理基础特征：</p>`;
+            genderHtml += `<p>· 核心倾向：${tendency['主五行']}，辅助调和：${tendency['调和五行']}；</p>`;
+            genderHtml += `<p>· 命理建议：${tendency['建议']}；</p>`;
+            
+            // 结合五行强弱分析
+            genderHtml += '<p class="mt-2">▌结合你的命局五行分析：</p>';
+            
+            // 男性命局分析
+            if (gender === 'male') {
+                // 金火是否偏强
+                const hasStrongYang = strong.includes('金') || strong.includes('火');
+                if (hasStrongYang) {
+                    genderHtml += `<p>· 你的命局中【${strong.filter(el => ['金','火'].includes(el)).join('、')}】（阳刚五行）偏强，符合男性命理特征，无需刻意调整；</p>`;
+                } else if (shortage.includes('金') || shortage.includes('火')) {
+                    genderHtml += `<p>· 你的命局中缺失【${shortage.filter(el => ['金','火'].includes(el)).join('、')}】（阳刚五行），建议适当补充，如佩戴金属/红色饰品、多接触阳光；</p>`;
+                } else if (weak.includes('金') || weak.includes('火')) {
+                    genderHtml += `<p>· 你的命局中【${weak.filter(el => ['金','火'].includes(el)).join('、')}】（阳刚五行）偏弱，建议适当强化，如朝向西方/南方布局、增加金火属性装饰；</p>`;
+                } else {
+                    genderHtml += `<p>· 你的命局中阳刚五行（金、火）分布均衡，搭配阴柔五行（水、木）调和，是较为理想的男性命理结构；</p>`;
+                }
+            } 
+            // 女性命局分析
+            else {
+                // 水木是否偏强
+                const hasStrongYin = strong.includes('水') || strong.includes('木');
+                if (hasStrongYin) {
+                    genderHtml += `<p>· 你的命局中【${strong.filter(el => ['水','木'].includes(el)).join('、')}】（阴柔五行）偏强，符合女性命理特征，无需刻意调整；</p>`;
+                } else if (shortage.includes('水') || shortage.includes('木')) {
+                    genderHtml += `<p>· 你的命局中缺失【${shortage.filter(el => ['水','木'].includes(el)).join('、')}】（阴柔五行），建议适当补充，如佩戴水晶/绿色饰品、多接触水源绿植；</p>`;
+                } else if (weak.includes('水') || weak.includes('木')) {
+                    genderHtml += `<p>· 你的命局中【${weak.filter(el => ['水','木'].includes(el)).join('、')}】（阴柔五行）偏弱，建议适当强化，如朝向北方/东方布局、增加水木属性装饰；</p>`;
+                } else {
+                    genderHtml += `<p>· 你的命局中阴柔五行（水、木）分布均衡，搭配阳刚五行（金、火）调和，是较为理想的女性命理结构；</p>`;
+                }
+            }
+            
+            return genderHtml;
+        }
+
+        // 八卦与五行关联配置
+        const baguaWuXingMap = {
+            '金': [
+                { name: '乾卦', alias: '天', meaning: '刚健、进取', suggestion: '可借助乾卦的刚健特质增强金行，如佩戴金属制乾卦饰品、朝向西北方布局' },
+                { name: '兑卦', alias: '泽', meaning: '愉悦、沟通', suggestion: '可借助兑卦的沟通特质调和金行，如多参与社交、摆放泽类摆件' }
+            ],
+            '木': [
+                { name: '震卦', alias: '雷', meaning: '活力、行动', suggestion: '可借助震卦的活力特质增强木行，如多运动、摆放木质震卦摆件' },
+                { name: '巽卦', alias: '风', meaning: '柔顺、智慧', suggestion: '可借助巽卦的智慧特质调和木行，如多读书、朝向东南方布局' }
+            ],
+            '水': [
+                { name: '坎卦', alias: '水', meaning: '智慧、险陷', suggestion: '可借助坎卦的智慧特质增强水行，如佩戴水纹坎卦饰品、接近水源环境' },
+                { name: '离卦', alias: '火', meaning: '热情、光明', suggestion: '离卦属火，可调和过旺的水行，如摆放小型红色摆件平衡水火' }
+            ],
+            '火': [
+                { name: '离卦', alias: '火', meaning: '热情、光明', suggestion: '可借助离卦的光明特质增强火行，如佩戴红色离卦饰品、朝向南方布局' },
+                { name: '艮卦', alias: '山', meaning: '稳定、静止', suggestion: '艮卦属土，可调和过旺的火行，如摆放玉石摆件平衡火土' }
+            ],
+            '土': [
+                { name: '坤卦', alias: '地', meaning: '包容、承载', suggestion: '可借助坤卦的包容特质增强土行，如佩戴玉石坤卦饰品、朝向西南方布局' },
+                { name: '艮卦', alias: '山', meaning: '稳定、静止', suggestion: '可借助艮卦的稳定特质调和土行，如摆放山石摆件增强土行稳定性' }
+            ]
+        };
+
+        // 生成八卦与五行关联分析
+        function generateBaguaAnalysis(wuXingCount, shortageInfo) {
+            const { shortage, weak, strong } = shortageInfo;
+            let baguaHtml = '';
+
+            // 1. 先说明核心五行对应的八卦
+            baguaHtml += '<p>▌核心五行与八卦对应关系：</p>';
+            for (const [element, count] of Object.entries(wuXingCount)) {
+                const baguaList = baguaWuXingMap[element];
+                baguaHtml += `<p>· ${element}行（数量${count}）对应【${baguaList[0].name}(${baguaList[0].alias})】、【${baguaList[1].name}(${baguaList[1].alias})】；${baguaList[0].meaning}/${baguaList[1].meaning}。</p>`;
+            }
+
+            // 2. 结合缺失/强弱分析八卦建议
+            baguaHtml += '<p class="mt-2">▌结合五行强弱的八卦解读：</p>';
+            if (shortage.length > 0) {
+                shortage.forEach(element => {
+                    const mainBagua = baguaWuXingMap[element][0];
+                    baguaHtml += `<p>· 命局缺${element}行：可借助${mainBagua.name}的${mainBagua.meaning}特质弥补，${mainBagua.suggestion}。</p>`;
+                });
+            }
+            if (weak.length > 0) {
+                weak.forEach(element => {
+                    const mainBagua = baguaWuXingMap[element][0];
+                    baguaHtml += `<p>· ${element}行偏弱：可强化${mainBagua.name}相关布局，${mainBagua.suggestion}。</p>`;
+                });
+            }
+            if (strong.length > 0) {
+                strong.forEach(element => {
+                    const balanceBagua = baguaWuXingMap[element][1];
+                    baguaHtml += `<p>· ${element}行偏强：可借助${balanceBagua.name}的${balanceBagua.meaning}特质调和，${balanceBagua.suggestion}。</p>`;
+                });
+            }
+            if (shortage.length === 0 && weak.length === 0 && strong.length === 0) {
+                baguaHtml += '<p>· 五行均衡：可保持八卦布局的中性，优先选择坤卦（包容）、乾卦（平衡）相关事物即可。</p>';
+            }
+
+            return baguaHtml;
+        }
+
+        // 星座与五行关联分析函数
+        function generateConstellationAnalysis(constellation, wuXingCount, shortageInfo) {
+            const { shortage, weak, strong } = shortageInfo;
+            // 星座五行映射（风象对应木，火/水/土象对应同名五行）
+            const constellationElement = constellation.element === '风(木)' ? '木' : constellation.element;
+            let constellationHtml = '';
+
+            // 1. 基础信息
+            constellationHtml += `<p>▌你的星座属性：</p>`;
+            constellationHtml += `<p>· ${constellation.name}（${constellation.trait}），对应五行【${constellationElement}】行；</p>`;
+            constellationHtml += `<p>· 本命局中${constellationElement}行数量为${wuXingCount[constellationElement]}，占比${((wuXingCount[constellationElement]/8)*100).toFixed(0)}%。</p>`;
+
+            // 2. 结合五行强弱分析
+            constellationHtml += '<p class="mt-2">▌星座与五行强弱关联解读：</p>';
+            // 星座对应五行缺失
+            if (shortage.includes(constellationElement)) {
+                constellationHtml += `<p>· 你的星座对应${constellationElement}行，但命局缺失该五行：可利用${constellation.name}的${constellation.trait}特质主动弥补，如${getConstellationSuggestion(constellation.name, '补')}；</p>`;
+            }
+            // 星座对应五行偏弱
+            else if (weak.includes(constellationElement)) {
+                constellationHtml += `<p>· 你的星座对应${constellationElement}行，且命局中该五行偏弱：可发挥${constellation.name}的优势特质强化，如${getConstellationSuggestion(constellation.name, '强')}；</p>`;
+            }
+            // 星座对应五行偏强
+            else if (strong.includes(constellationElement)) {
+                constellationHtml += `<p>· 你的星座对应${constellationElement}行，且命局中该五行偏强：需收敛${constellation.name}的${constellation.trait}特质，如${getConstellationSuggestion(constellation.name, '调')}；</p>`;
+            }
+            // 星座对应五行均衡
+            else {
+                constellationHtml += `<p>· 你的星座对应${constellationElement}行，且命局中该五行分布均衡：可保持${constellation.name}的本色特质，无需刻意调整；</p>`;
+            }
+
+            // 3. 星座与其他五行的互补建议
+            if (shortage.length > 0 && !shortage.includes(constellationElement)) {
+                constellationHtml += `<p>· 命局缺失【${shortage[0]}】行：可结合${constellation.name}的特质补充，如${getCrossConstellationSuggestion(constellation.name, shortage[0])}；</p>`;
+            }
+
+            return constellationHtml;
+        }
+
+        // 星座专属调理建议
+        function getConstellationSuggestion(constellationName, type) {
+            const suggestions = {
+                '水瓶座': {
+                    '补': '多参与创新类活动，佩戴蓝色系饰品增强水行',
+                    '强': '保持独立思考，多接触水源环境强化水行',
+                    '调': '减少过度特立独行，增加土行相关事物（如黄色饰品）平衡'
+                },
+                '双鱼座': {
+                    '补': '多进行冥想、艺术创作，佩戴水晶饰品增强水行',
+                    '强': '发挥感性优势，摆放水景摆件强化水行',
+                    '调': '减少情绪化，增加火行相关事物（如红色摆件）平衡'
+                },
+                '白羊座': {
+                    '补': '多参与户外运动，佩戴红色饰品增强火行',
+                    '强': '发挥热情特质，摆放绿植（木生火）强化火行',
+                    '调': '控制冲动，增加水行相关事物（如黑色饰品）平衡'
+                },
+                '金牛座': {
+                    '补': '多接触自然，佩戴黄色玉石增强土行',
+                    '强': '发挥务实特质，摆放山石摆件强化土行',
+                    '调': '减少固执，增加木行相关事物（如绿色饰品）平衡'
+                },
+                '双子座': {
+                    '补': '多读书交流，佩戴绿色饰品增强木行',
+                    '强': '发挥灵活特质，摆放木质摆件强化木行',
+                    '调': '减少善变，增加金行相关事物（如白色饰品）平衡'
+                },
+                '巨蟹座': {
+                    '补': '注重家庭氛围，佩戴黑色饰品增强水行',
+                    '强': '发挥顾家特质，摆放鱼缸强化水行',
+                    '调': '减少敏感，增加土行相关事物（如黄色饰品）平衡'
+                },
+                '狮子座': {
+                    '补': '多展现自信，佩戴金色饰品增强火行',
+                    '强': '发挥领导力，摆放红色摆件强化火行',
+                    '调': '减少自负，增加水行相关事物（如蓝色饰品）平衡'
+                },
+                '处女座': {
+                    '补': '注重细节管理，佩戴黄色饰品增强土行',
+                    '强': '发挥细致特质，摆放陶瓷摆件强化土行',
+                    '调': '减少完美主义，增加火行相关事物（如红色饰品）平衡'
+                },
+                '天秤座': {
+                    '补': '追求平衡和谐，佩戴绿色饰品增强木行',
+                    '强': '发挥优雅特质，摆放花卉摆件强化木行',
+                    '调': '减少犹豫，增加金行相关事物（如银色饰品）平衡'
+                },
+                '天蝎座': {
+                    '补': '培养专注力，佩戴黑色饰品增强水行',
+                    '强': '发挥执着特质，摆放水景摆件强化水行',
+                    '调': '减少猜忌，增加火行相关事物（如橙色饰品）平衡'
+                },
+                '射手座': {
+                    '补': '多外出旅行，佩戴红色饰品增强火行',
+                    '强': '发挥乐观特质，摆放暖光灯具强化火行',
+                    '调': '减少散漫，增加土行相关事物（如棕色饰品）平衡'
+                },
+                '摩羯座': {
+                    '补': '注重事业规划，佩戴棕色饰品增强土行',
+                    '强': '发挥自律特质，摆放玉石摆件强化土行',
+                    '调': '减少压抑，增加木行相关事物（如绿色饰品）平衡'
+                }
+            };
+            return suggestions[constellationName][type] || '保持自然状态即可';
+        }
+
+        // 星座跨五行补充建议
+        function getCrossConstellationSuggestion(constellationName, targetElement) {
+            const crossSuggestions = {
+                '水瓶座': {
+                    '金': '利用创新思维接触金属工艺，佩戴金属水瓶座吊坠',
+                    '木': '在独立空间摆放绿植，结合水瓶的水行滋养木行',
+                    '火': '参与科技类创意活动，用水行的智慧辅助火行',
+                    '土': '制定务实的生活计划，用水行的灵活弥补土行'
+                },
+                '双鱼座': {
+                    '金': '通过艺术创作接触金属材质，佩戴双鱼造型金饰',
+                    '木': '在感性空间摆放花卉，用水行的包容滋养木行',
+                    '火': '参与公益活动，用水行的温柔辅助火行',
+                    '土': '建立稳定的生活节奏，用水行的灵动弥补土行'
+                },
+                '白羊座': {
+                    '金': '用热情参与金属运动（如击剑），佩戴白羊造型金饰',
+                    '木': '通过户外运动接触绿植，用火行的活力滋养木行',
+                    '水': '控制冲动多接触水源，用火行的热情辅助水行',
+                    '土': '培养耐心做手工，用火行的积极弥补土行'
+                },
+                '金牛座': {
+                    '金': '投资金属饰品收藏，用土行的稳重滋养金行',
+                    '木': '种植盆栽培养耐心，用土行的包容滋养木行',
+                    '水': '定期接触自然水源，用土行的踏实辅助水行',
+                    '火': '参与温暖的社交活动，用土行的稳定辅助火行'
+                },
+                '双子座': {
+                    '金': '多交流金融知识，用木行的灵活滋养金行',
+                    '火': '参与口才类活动，用木行的活力辅助火行',
+                    '水': '多阅读水文化书籍，用木行的智慧辅助水行',
+                    '土': '制定规律的学习计划，用木行的善变弥补土行'
+                },
+                '巨蟹座': {
+                    '金': '布置家庭金属装饰，用水行的温柔滋养金行',
+                    '木': '在家中摆放绿植，用水行的包容滋养木行',
+                    '火': '营造温馨的家庭氛围，用水行的敏感辅助火行',
+                    '土': '稳定家庭收支，用水行的细腻弥补土行'
+                },
+                '狮子座': {
+                    '金': '佩戴金色狮子饰品，用火行的霸气滋养金行',
+                    '木': '种植开花植物，用火行的热情滋养木行',
+                    '水': '参与水上运动，用火行的自信辅助水行',
+                    '土': '建立稳定的社交圈，用火行的乐观弥补土行'
+                },
+                '处女座': {
+                    '金': '整理金属饰品，用土行的细致滋养金行',
+                    '木': '精心养护盆栽，用土行的耐心滋养木行',
+                    '水': '保持规律的饮水习惯，用土行的严谨辅助水行',
+                    '火': '参与精细的手工制作，用土行的完美辅助火行'
+                },
+                '天秤座': {
+                    '金': '搭配金属饰品，用木行的优雅滋养金行',
+                    '火': '参与艺术展览，用木行的平衡辅助火行',
+                    '水': '欣赏水景艺术，用木行的和谐辅助水行',
+                    '土': '建立均衡的生活方式，用木行的灵活弥补土行'
+                },
+                '天蝎座': {
+                    '金': '收藏金属工艺品，用水行的神秘滋养金行',
+                    '木': '种植耐阴植物，用水行的执着滋养木行',
+                    '火': '培养深度爱好，用水行的专注辅助火行',
+                    '土': '建立稳定的目标，用水行的坚韧弥补土行'
+                },
+                '射手座': {
+                    '金': '旅行中收集金属纪念品，用火行的自由滋养金行',
+                    '木': '户外露营接触自然，用火行的乐观滋养木行',
+                    '水': '旅行中体验水上项目，用火行的热情辅助水行',
+                    '土': '制定长期旅行计划，用火行的随性弥补土行'
+                },
+                '摩羯座': {
+                    '金': '投资贵金属，用土行的坚韧滋养金行',
+                    '木': '办公室摆放绿植，用土行的自律滋养木行',
+                    '水': '定期放松接触水源，用土行的稳重辅助水行',
+                    '火': '追求事业突破，用土行的务实辅助火行'
+                }
+            };
+            return crossSuggestions[constellationName][targetElement] || '结合自身特质自然补充即可';
+        }
+
+        // 场景化五行修补建议配置 - 优化为模块化结构
+        const SCENE_WU_XING_SUGGESTIONS = {
+            // 书桌/办公区
+            desk: {
+                金: {
+                    补: '1. 书桌左侧摆放金属笔筒/金色摆件；2. 选用白色/银色桌面垫；3. 办公椅选择金属框架款；4. 朝西北方摆放书桌（乾卦方位）',
+                    强: '1. 减少金属摆件数量，增加木质绿植；2. 桌面添加绿色桌布调和；3. 避免书桌正对西方',
+                    normal: '1. 保持金属文具适量；2. 书桌摆放小型绿植平衡金木；3. 定期整理办公区保持乾卦刚健特质'
+                },
+                木: {
+                    补: '1. 书桌摆放富贵竹/绿萝等绿植；2. 选用木质书桌/书架；3. 朝东南方摆放书桌（巽卦方位）；4. 桌面添加绿色摆件',
+                    强: '1. 减少绿植数量，增加陶瓷摆件；2. 桌面添加黄色装饰调和；3. 避免书桌正对东方',
+                    normal: '1. 保持1-2盆绿植即可；2. 搭配小型金属摆件平衡木金；3. 保持办公区通风（巽卦风的特质）'
+                },
+                水: {
+                    补: '1. 书桌摆放小型流水摆件/水晶杯；2. 选用黑色/蓝色文具；3. 朝北方摆放书桌（坎卦方位）；4. 桌面放置加湿器',
+                    强: '1. 减少水相关摆件，增加红色装饰；2. 桌面添加暖色台灯调和；3. 避免书桌正对北方',
+                    normal: '1. 保持水杯常满即可；2. 搭配小型红色摆件平衡水火；3. 办公区保持整洁（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 书桌摆放红色笔筒/暖色台灯；2. 选用红色/橙色文具；3. 朝南方摆放书桌（离卦方位）；4. 办公区保持充足照明',
+                    强: '1. 减少红色装饰，增加黑色摆件；2. 桌面添加蓝色水杯调和；3. 避免书桌正对南方',
+                    normal: '1. 保持台灯暖光即可；2. 搭配小型黑色摆件平衡火水；3. 办公区保持明亮（离卦光明特质）'
+                },
+                土: {
+                    补: '1. 书桌摆放陶瓷摆件/黄色笔筒；2. 选用黄色/棕色文具；3. 朝西南方摆放书桌（坤卦方位）；4. 桌面添加玉石摆件',
+                    强: '1. 减少陶瓷摆件，增加绿植；2. 桌面添加绿色装饰调和；3. 避免书桌正对西南方',
+                    normal: '1. 保持1-2件陶瓷摆件即可；2. 搭配小型绿植平衡土木；3. 办公区保持稳定（坤卦包容特质）'
+                }
+            },
+            // 卧室床/休息区
+            bed: {
+                金: {
+                    补: '1. 床头摆放金属相框/银色装饰；2. 选用白色/银色床品；3. 床头朝西北方；4. 卧室摆放小型金属风铃',
+                    强: '1. 减少金属装饰，增加木质床头柜；2. 床品添加绿色元素调和；3. 避免床头朝西方',
+                    normal: '1. 保持少量金属装饰即可；2. 床头柜摆放绿植平衡金木；3. 卧室保持安静（乾卦稳定特质）'
+                },
+                木: {
+                    补: '1. 卧室摆放君子兰/发财树等绿植；2. 选用木质床架/床头柜；3. 床头朝东南方；4. 床品添加绿色元素',
+                    强: '1. 减少绿植数量，增加陶瓷摆件；2. 床品添加黄色元素调和；3. 避免床头朝东方',
+                    normal: '1. 保持1盆绿植即可；2. 床头柜摆放陶瓷摆件平衡土木；3. 卧室保持通风（巽卦柔顺特质）'
+                },
+                水: {
+                    补: '1. 卧室摆放小型鱼缸/水晶摆件；2. 选用黑色/蓝色床品；3. 床头朝北方；4. 卧室摆放加湿器',
+                    强: '1. 减少水相关摆件，增加红色台灯；2. 床品添加红色元素调和；3. 避免床头朝北方',
+                    normal: '1. 保持卧室湿度适中即可；2. 床头摆放红色小夜灯平衡水火；3. 卧室保持静谧（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 卧室摆放红色抱枕/暖色台灯；2. 选用红色/橙色床品；3. 床头朝南方；4. 卧室保持充足采光',
+                    强: '1. 减少红色装饰，增加黑色摆件；2. 床品添加蓝色元素调和；3. 避免床头朝南方',
+                    normal: '1. 保持少量暖色装饰即可；2. 卧室摆放黑色装饰平衡火水；3. 卧室保持温暖（离卦热情特质）'
+                },
+                土: {
+                    补: '1. 卧室摆放陶瓷花瓶/黄色地毯；2. 选用黄色/棕色床品；3. 床头朝西南方；4. 卧室摆放玉石摆件',
+                    强: '1. 减少陶瓷摆件，增加绿植；2. 床品添加绿色元素调和；3. 避免床头朝西南方',
+                    normal: '1. 保持少量陶瓷装饰即可；2. 卧室摆放绿植平衡土木；3. 卧室保持稳定（坤卦承载特质）'
+                }
+            },
+            // 客厅/活动区
+            livingroom: {
+                金: {
+                    补: '1. 客厅摆放金属茶几/银色装饰；2. 沙发选用白色/银色面料；3. 客厅西北方摆放金属摆件；4. 减少木质家具占比',
+                    强: '1. 减少金属装饰，增加木质绿植；2. 沙发添加绿色元素调和；3. 避免客厅西方过多金属装饰',
+                    normal: '1. 保持金属装饰适量；2. 搭配绿植平衡金木；3. 客厅保持开阔（乾卦特质）'
+                },
+                木: {
+                    补: '1. 客厅摆放大型绿植（发财树/幸福树）；2. 选用木质茶几/电视柜；3. 客厅东南方摆放绿植；4. 减少陶瓷摆件',
+                    强: '1. 减少绿植数量，增加陶瓷摆件；2. 添加黄色装饰调和；3. 避免客厅东方过多绿植',
+                    normal: '1. 保持2-3盆绿植即可；2. 搭配陶瓷摆件平衡土木；3. 客厅保持通风（巽卦特质）'
+                },
+                水: {
+                    补: '1. 客厅摆放鱼缸/流水摆件；2. 窗帘选用黑色/蓝色；3. 客厅北方摆放水晶摆件；4. 减少红色装饰',
+                    强: '1. 减少水相关摆件，增加红色装饰；2. 添加暖色灯具调和；3. 避免客厅北方过多水景',
+                    normal: '1. 保持1处水景即可；2. 搭配红色摆件平衡水火；3. 客厅保持通透（坎卦特质）'
+                },
+                火: {
+                    补: '1. 客厅摆放红色装饰/暖色灯具；2. 沙发选用红色/橙色面料；3. 客厅南方摆放红色摆件；4. 减少黑色装饰',
+                    强: '1. 减少红色装饰，增加黑色摆件；2. 添加蓝色装饰调和；3. 避免客厅南方过多红色装饰',
+                    normal: '1. 保持少量暖色装饰即可；2. 搭配黑色摆件平衡火水；3. 客厅保持明亮（离卦特质）'
+                },
+                土: {
+                    补: '1. 客厅摆放陶瓷摆件/黄色地毯；2. 茶几选用大理石材质；3. 客厅西南方摆放玉石摆件；4. 减少绿植数量',
+                    强: '1. 减少陶瓷摆件，增加绿植；2. 添加绿色装饰调和；3. 避免客厅西南方过多陶瓷装饰',
+                    normal: '1. 保持3-4件陶瓷装饰即可；2. 搭配绿植平衡土木；3. 客厅保持稳定（坤卦特质）'
+                }
+            },
+            // 厨房/饮食区
+            kitchen: {
+                金: {
+                    补: '1. 厨房选用不锈钢厨具/银色水槽；2. 冰箱选择白色/银色款；3. 厨房西北方摆放金属调料架；4. 减少木质厨具占比',
+                    强: '1. 减少不锈钢厨具数量，增加陶瓷餐具；2. 厨房添加绿色植物调和；3. 避免厨房西方过多金属装饰',
+                    normal: '1. 保持不锈钢厨具适量；2. 搭配陶瓷餐具平衡金木；3. 厨房保持整洁（乾卦刚健特质）'
+                },
+                木: {
+                    补: '1. 厨房摆放小型绿植（如薄荷/罗勒）；2. 选用木质菜板/餐具；3. 厨房东南方摆放绿植；4. 减少陶瓷餐具',
+                    强: '1. 减少木质厨具，增加陶瓷餐具；2. 厨房添加黄色装饰调和；3. 避免厨房东方过多木质装饰',
+                    normal: '1. 保持1-2盆小型绿植即可；2. 搭配陶瓷餐具平衡土木；3. 厨房保持通风（巽卦风的特质）'
+                },
+                水: {
+                    补: '1. 厨房安装净水器/饮水机；2. 选用黑色/蓝色厨房用品；3. 厨房北方摆放水晶摆件；4. 保持水槽清洁有水',
+                    强: '1. 减少水相关设备，增加暖色灯具；2. 厨房添加红色装饰调和；3. 避免厨房北方过多水设备',
+                    normal: '1. 保持水槽常清即可；2. 搭配红色厨具平衡水火；3. 厨房保持干净（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 厨房选用红色/橙色厨具；2. 安装暖光灯具；3. 厨房南方摆放红色调料盒；4. 保持炉灶清洁',
+                    强: '1. 减少红色厨具，增加黑色装饰；2. 厨房添加蓝色用品调和；3. 避免厨房南方过多红色装饰',
+                    normal: '1. 保持炉灶清洁即可；2. 搭配黑色厨具平衡火水；3. 厨房保持温暖（离卦光明特质）'
+                },
+                土: {
+                    补: '1. 厨房摆放陶瓷餐具/黄色调料罐；2. 选用黄色/棕色厨房用品；3. 厨房西南方摆放玉石摆件；4. 减少绿植数量',
+                    强: '1. 减少陶瓷餐具，增加绿植；2. 厨房添加绿色装饰调和；3. 避免厨房西南方过多陶瓷装饰',
+                    normal: '1. 保持陶瓷餐具适量；2. 搭配绿植平衡土木；3. 厨房保持稳定（坤卦包容特质）'
+                }
+            },
+            // 入户门/玄关
+            entrance: {
+                金: {
+                    补: '1. 玄关摆放金属鞋柜/银色装饰；2. 选用白色/银色玄关垫；3. 玄关西北方摆放金属摆件；4. 减少木质家具',
+                    强: '1. 减少金属装饰，增加木质摆件；2. 玄关添加绿色植物调和；3. 避免玄关西方过多金属装饰',
+                    normal: '1. 保持金属装饰适量；2. 搭配绿植平衡金木；3. 玄关保持整洁（乾卦刚健特质）'
+                },
+                木: {
+                    补: '1. 玄关摆放小型绿植（如发财树）；2. 选用木质鞋柜/衣架；3. 玄关东南方摆放绿植；4. 减少陶瓷装饰',
+                    强: '1. 减少木质家具，增加陶瓷摆件；2. 玄关添加黄色装饰调和；3. 避免玄关东方过多木质装饰',
+                    normal: '1. 保持1盆绿植即可；2. 搭配陶瓷摆件平衡土木；3. 玄关保持通风（巽卦风的特质）'
+                },
+                水: {
+                    补: '1. 玄关摆放小型鱼缸/水晶摆件；2. 选用黑色/蓝色玄关垫；3. 玄关北方摆放水景装饰；4. 减少红色装饰',
+                    强: '1. 减少水相关装饰，增加暖色灯具；2. 玄关添加红色装饰调和；3. 避免玄关北方过多水装饰',
+                    normal: '1. 保持适量水装饰即可；2. 搭配红色装饰平衡水火；3. 玄关保持通透（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 玄关安装暖光灯具；2. 选用红色/橙色玄关垫；3. 玄关南方摆放红色装饰；4. 减少黑色装饰',
+                    强: '1. 减少红色装饰，增加黑色摆件；2. 玄关添加蓝色装饰调和；3. 避免玄关南方过多红色装饰',
+                    normal: '1. 保持适量暖色装饰即可；2. 搭配黑色装饰平衡火水；3. 玄关保持明亮（离卦光明特质）'
+                },
+                土: {
+                    补: '1. 玄关摆放陶瓷摆件/黄色玄关垫；2. 选用黄色/棕色鞋柜；3. 玄关西南方摆放玉石摆件；4. 减少绿植数量',
+                    强: '1. 减少陶瓷装饰，增加绿植；2. 玄关添加绿色装饰调和；3. 避免玄关西南方过多陶瓷装饰',
+                    normal: '1. 保持适量陶瓷装饰即可；2. 搭配绿植平衡土木；3. 玄关保持稳定（坤卦包容特质）'
+                }
+            },
+            // 阳台/采光区
+            balcony: {
+                金: {
+                    补: '1. 阳台摆放金属花架/银色装饰；2. 选用白色/银色花盆；3. 阳台西北方摆放金属摆件；4. 减少木质花架',
+                    强: '1. 减少金属装饰，增加木质花架；2. 阳台添加绿色植物调和；3. 避免阳台西方过多金属装饰',
+                    normal: '1. 保持金属装饰适量；2. 搭配绿植平衡金木；3. 阳台保持开阔（乾卦刚健特质）'
+                },
+                木: {
+                    补: '1. 阳台种植绿植花卉；2. 选用木质花架/围栏；3. 阳台东南方种植绿植；4. 减少陶瓷花盆',
+                    强: '1. 减少绿植数量，增加陶瓷花盆；2. 阳台添加黄色装饰调和；3. 避免阳台东方过多绿植',
+                    normal: '1. 保持适量绿植即可；2. 搭配陶瓷花盆平衡土木；3. 阳台保持通风（巽卦风的特质）'
+                },
+                水: {
+                    补: '1. 阳台摆放小型鱼缸/水景装饰；2. 选用黑色/蓝色花盆；3. 阳台北方摆放水晶摆件；4. 保持植物充足水分',
+                    强: '1. 减少水相关装饰，增加暖色灯具；2. 阳台添加红色装饰调和；3. 避免阳台北方过多水装饰',
+                    normal: '1. 保持植物适量浇水即可；2. 搭配红色装饰平衡水火；3. 阳台保持通透（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 阳台安装暖光灯具；2. 选用红色/橙色花盆；3. 阳台南方摆放红色装饰；4. 种植开花植物',
+                    强: '1. 减少红色装饰，增加黑色花盆；2. 阳台添加蓝色装饰调和；3. 避免阳台南方过多红色装饰',
+                    normal: '1. 保持适量暖色装饰即可；2. 搭配黑色花盆平衡火水；3. 阳台保持明亮（离卦光明特质）'
+                },
+                土: {
+                    补: '1. 阳台摆放陶瓷花盆/黄色装饰；2. 选用黄色/棕色花盆；3. 阳台西南方摆放玉石摆件；4. 种植多肉植物',
+                    强: '1. 减少陶瓷花盆，增加绿植；2. 阳台添加绿色装饰调和；3. 避免阳台西南方过多陶瓷装饰',
+                    normal: '1. 保持适量陶瓷花盆即可；2. 搭配绿植平衡土木；3. 阳台保持稳定（坤卦包容特质）'
+                }
+            },
+            // 车内/出行空间
+            car: {
+                金: {
+                    补: '1. 车内摆放金属摆件/金色装饰；2. 选用白色/银色座套；3. 车内西北方摆放金属饰品；4. 减少木质装饰',
+                    强: '1. 减少金属装饰，增加木质摆件；2. 车内添加绿色植物调和；3. 避免车内西方过多金属装饰',
+                    normal: '1. 保持金属装饰适量；2. 搭配绿植平衡金木；3. 车内保持整洁（乾卦刚健特质）'
+                },
+                木: {
+                    补: '1. 车内摆放小型绿植（如车载盆栽）；2. 选用木质方向盘套/摆件；3. 车内东南方摆放绿植；4. 减少陶瓷装饰',
+                    强: '1. 减少木质装饰，增加陶瓷摆件；2. 车内添加黄色装饰调和；3. 避免车内东方过多木质装饰',
+                    normal: '1. 保持1盆小型绿植即可；2. 搭配陶瓷摆件平衡土木；3. 车内保持通风（巽卦风的特质）'
+                },
+                水: {
+                    补: '1. 车内摆放车载加湿器/水晶摆件；2. 选用黑色/蓝色座套；3. 车内北方摆放水景装饰；4. 保持车内湿度',
+                    强: '1. 减少水相关装饰，增加暖色灯具；2. 车内添加红色装饰调和；3. 避免车内北方过多水装饰',
+                    normal: '1. 保持车内湿度适中即可；2. 搭配红色装饰平衡水火；3. 车内保持通透（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 车内安装暖光氛围灯；2. 选用红色/橙色座套；3. 车内南方摆放红色装饰；4. 减少黑色装饰',
+                    强: '1. 减少红色装饰，增加黑色摆件；2. 车内添加蓝色装饰调和；3. 避免车内南方过多红色装饰',
+                    normal: '1. 保持适量暖色装饰即可；2. 搭配黑色装饰平衡火水；3. 车内保持温暖（离卦光明特质）'
+                },
+                土: {
+                    补: '1. 车内摆放陶瓷摆件/黄色座套；2. 选用黄色/棕色内饰；3. 车内西南方摆放玉石摆件；4. 减少绿植数量',
+                    强: '1. 减少陶瓷装饰，增加绿植；2. 车内添加绿色装饰调和；3. 避免车内西南方过多陶瓷装饰',
+                    normal: '1. 保持适量陶瓷装饰即可；2. 搭配绿植平衡土木；3. 车内保持稳定（坤卦包容特质）'
+                }
+            },
+            // 自定义场景
+            custom: {
+                金: {
+                    补: '1. 场景中摆放金属装饰/金色摆件；2. 选用白色/银色物品；3. 场景西北方摆放金属物品；4. 减少木质物品',
+                    强: '1. 减少金属装饰，增加木质物品；2. 场景添加绿色植物调和；3. 避免场景西方过多金属装饰',
+                    normal: '1. 保持金属装饰适量；2. 搭配绿植平衡金木；3. 场景保持整洁（乾卦刚健特质）'
+                },
+                木: {
+                    补: '1. 场景中摆放绿植；2. 选用木质物品；3. 场景东南方摆放绿植；4. 减少陶瓷物品',
+                    强: '1. 减少绿植数量，增加陶瓷物品；2. 场景添加黄色装饰调和；3. 避免场景东方过多绿植',
+                    normal: '1. 保持适量绿植即可；2. 搭配陶瓷物品平衡土木；3. 场景保持通风（巽卦风的特质）'
+                },
+                水: {
+                    补: '1. 场景中摆放水景装饰/水晶摆件；2. 选用黑色/蓝色物品；3. 场景北方摆放水相关物品；4. 减少红色物品',
+                    强: '1. 减少水相关物品，增加暖色装饰；2. 场景添加红色装饰调和；3. 避免场景北方过多水装饰',
+                    normal: '1. 保持适量水装饰即可；2. 搭配红色物品平衡水火；3. 场景保持通透（坎卦智慧特质）'
+                },
+                火: {
+                    补: '1. 场景中摆放红色装饰/暖色灯具；2. 选用红色/橙色物品；3. 场景南方摆放火相关物品；4. 减少黑色物品',
+                    强: '1. 减少红色装饰，增加黑色物品；2. 场景添加蓝色装饰调和；3. 避免场景南方过多红色装饰',
+                    normal: '1. 保持适量暖色装饰即可；2. 搭配黑色物品平衡火水；3. 场景保持明亮（离卦光明特质）'
+                },
+                土: {
+                    补: '1. 场景中摆放陶瓷物品/黄色装饰；2. 选用黄色/棕色物品；3. 场景西南方摆放土相关物品；4. 减少绿植数量',
+                    强: '1. 减少陶瓷物品，增加绿植；2. 场景添加绿色装饰调和；3. 避免场景西南方过多陶瓷装饰',
+                    normal: '1. 保持适量陶瓷物品即可；2. 搭配绿植平衡土木；3. 场景保持稳定（坤卦包容特质）'
+                }
+            }
+        };
+
+        // 生成场景化五行修补建议
+        function generateSceneSuggestion(sceneType, sceneName, wuXingCount, shortageInfo, constellation, gender) {
+            const { shortage, weak, strong } = shortageInfo;
+            let suggestionHtml = '';
+
+            // 1. 基础信息
+            suggestionHtml += `<p>▌${sceneName}五行调理建议：</p>`;
+            suggestionHtml += `<p>· 基于你的命局五行分布和星座特质，为${sceneName}提供以下调理建议：</p>`;
+
+            // 2. 五行缺失/偏弱补充建议
+            if (shortage.length > 0) {
+                shortage.forEach(element => {
+                    const sceneConfig = SCENE_WU_XING_SUGGESTIONS[sceneType][element];
+                    if (sceneConfig) {
+                        suggestionHtml += `<p class="mt-2">▌补充【${element}】行：</p>`;
+                        suggestionHtml += `<p>${sceneConfig.补}</p>`;
+                    }
+                });
+            }
+
+            if (weak.length > 0) {
+                weak.forEach(element => {
+                    const sceneConfig = SCENE_WU_XING_SUGGESTIONS[sceneType][element];
+                    if (sceneConfig) {
+                        suggestionHtml += `<p class="mt-2">▌强化【${element}】行：</p>`;
+                        suggestionHtml += `<p>${sceneConfig.补}</p>`;
+                    }
+                });
+            }
+
+            // 3. 五行偏强调和建议
+            if (strong.length > 0) {
+                strong.forEach(element => {
+                    const sceneConfig = SCENE_WU_XING_SUGGESTIONS[sceneType][element];
+                    if (sceneConfig) {
+                        suggestionHtml += `<p class="mt-2">▌调和【${element}】行：</p>`;
+                        suggestionHtml += `<p>${sceneConfig.强}</p>`;
+                    }
+                });
+            }
+
+            // 4. 五行均衡建议
+            if (shortage.length === 0 && weak.length === 0 && strong.length === 0) {
+                // 选择一个主要五行作为参考
+                let mainElement = '金';
+                let maxCount = 0;
+                for (const [element, count] of Object.entries(wuXingCount)) {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        mainElement = element;
+                    }
+                }
+                
+                const sceneConfig = SCENE_WU_XING_SUGGESTIONS[sceneType][mainElement];
+                if (sceneConfig) {
+                    suggestionHtml += `<p class="mt-2">▌保持五行平衡：</p>`;
+                    suggestionHtml += `<p>${sceneConfig.normal}</p>`;
+                }
+            }
+
+            // 5. 结合星座特质建议
+            suggestionHtml += `<p class="mt-2">▌结合星座特质：</p>`;
+            suggestionHtml += `<p>· ${constellation.name}（${constellation.trait}）的特质适合在${sceneName}中${getConstellationSceneSuggestion(constellation.name, sceneType)}；</p>`;
+
+            // 6. 结合性别特质建议
+            suggestionHtml += `<p class="mt-2">▌结合性别特质：</p>`;
+            suggestionHtml += `<p>· ${gender === 'male' ? '男性' : '女性'}适合在${sceneName}中${getGenderSceneSuggestion(gender, sceneType)}。</p>`;
+
+            return suggestionHtml;
+        }
+
+        // 星座场景建议
+        function getConstellationSceneSuggestion(constellationName, sceneType) {
+            const suggestions = {
+                '水瓶座': {
+                    'desk': '摆放创新科技产品，保持独立思考空间',
+                    'bed': '营造简约舒适的睡眠环境，减少过多装饰',
+                    'livingroom': '设计开放流动的空间布局，增加科技元素',
+                    'kitchen': '使用智能厨具，尝试创新食谱',
+                    'entrance': '简约现代的玄关设计，摆放艺术装饰品',
+                    'balcony': '种植独特的植物品种，摆放创意装饰',
+                    'car': '车内科技配置齐全，保持整洁有序',
+                    'custom': '根据个人创意设计，突出独特个性'
+                },
+                '双鱼座': {
+                    'desk': '摆放艺术装饰品，营造浪漫工作氛围',
+                    'bed': '柔软舒适的床品，营造梦幻睡眠环境',
+                    'livingroom': '温馨柔和的灯光，摆放艺术装饰品',
+                    'kitchen': '使用色彩柔和的餐具，尝试创意料理',
+                    'entrance': '柔和灯光的玄关设计，摆放艺术装饰品',
+                    'balcony': '种植色彩丰富的花卉，营造浪漫氛围',
+                    'car': '车内舒适柔和的内饰，摆放毛绒装饰品',
+                    'custom': '营造温馨浪漫的空间氛围，突出艺术感'
+                },
+                '白羊座': {
+                    'desk': '简洁高效的工作空间，摆放红色装饰',
+                    'bed': '简约舒适的床品，色彩明快',
+                    'livingroom': '宽敞开放的空间，摆放运动相关装饰',
+                    'kitchen': '高效实用的厨具，色彩明快',
+                    'entrance': '简洁大方的玄关设计，摆放运动装饰品',
+                    'balcony': '种植生命力旺盛的植物，摆放运动器材',
+                    'car': '动感时尚的内饰，性能良好',
+                    'custom': '设计充满活力的空间，突出动感元素'
+                },
+                '金牛座': {
+                    'desk': '稳重实用的工作空间，摆放质感装饰品',
+                    'bed': '高品质舒适的床品，质感丰富',
+                    'livingroom': '宽敞舒适的空间，摆放质感家具',
+                    'kitchen': '高品质厨具，注重实用性',
+                    'entrance': '稳重实用的玄关设计，摆放质感装饰品',
+                    'balcony': '种植实用的香草植物，摆放质感装饰',
+                    'car': '高品质舒适的内饰，注重实用性',
+                    'custom': '设计稳重实用的空间，突出质感元素'
+                },
+                '双子座': {
+                    'desk': '灵活多变的工作空间，摆放书籍和杂志',
+                    'bed': '舒适实用的床品，色彩明快',
+                    'livingroom': '开放流动的空间，摆放书籍和装饰品',
+                    'kitchen': '多样化的厨具，尝试不同料理',
+                    'entrance': '灵活多变的玄关设计，摆放书籍和装饰品',
+                    'balcony': '种植多样化的植物，摆放书籍和装饰品',
+                    'car': '灵活实用的内饰，配置齐全',
+                    'custom': '设计灵活多变的空间，突出多样性'
+                },
+                '巨蟹座': {
+                    'desk': '温馨舒适的工作空间，摆放家庭照片',
+                    'bed': '柔软舒适的床品，温馨氛围',
+                    'livingroom': '温馨舒适的空间，摆放家庭装饰品',
+                    'kitchen': '温馨实用的厨具，注重家庭饮食',
+                    'entrance': '温馨舒适的玄关设计，摆放家庭装饰品',
+                    'balcony': '种植温馨的花卉，摆放家庭装饰品',
+                    'car': '舒适温馨的内饰，注重家庭使用',
+                    'custom': '设计温馨舒适的空间，突出家庭感'
+                },
+                '狮子座': {
+                    'desk': '大气豪华的工作空间，摆放金色装饰',
+                    'bed': '豪华舒适的床品，色彩明快',
+                    'livingroom': '宽敞大气的空间，摆放豪华装饰品',
+                    'kitchen': '高品质豪华厨具，注重烹饪体验',
+                    'entrance': '大气豪华的玄关设计，摆放金色装饰品',
+                    'balcony': '种植大气的植物，摆放豪华装饰',
+                    'car': '豪华大气的内饰，性能优越',
+                    'custom': '设计大气豪华的空间，突出尊贵感'
+                },
+                '处女座': {
+                    'desk': '整洁有序的工作空间，注重细节',
+                    'bed': '整洁舒适的床品，注重细节',
+                    'livingroom': '整洁有序的空间，摆放精致装饰品',
+                    'kitchen': '整洁实用的厨具，注重细节',
+                    'entrance': '整洁有序的玄关设计，摆放精致装饰品',
+                    'balcony': '种植整洁的植物，注重细节管理',
+                    'car': '整洁有序的内饰，注重细节',
+                    'custom': '设计整洁有序的空间，突出精致感'
+                },
+                '天秤座': {
+                    'desk': '平衡和谐的工作空间，摆放艺术装饰品',
+                    'bed': '平衡舒适的床品，色彩和谐',
+                    'livingroom': '平衡和谐的空间，摆放艺术装饰品',
+                    'kitchen': '美观实用的厨具，注重色彩搭配',
+                    'entrance': '平衡和谐的玄关设计，摆放艺术装饰品',
+                    'balcony': '种植色彩和谐的花卉，摆放艺术装饰',
+                    'car': '平衡和谐的内饰，注重美观',
+                    'custom': '设计平衡和谐的空间，突出美感'
+                },
+                '天蝎座': {
+                    'desk': '神秘深邃的工作空间，摆放深色装饰',
+                    'bed': '舒适深邃的床品，色彩浓郁',
+                    'livingroom': '神秘深邃的空间，摆放深色装饰品',
+                    'kitchen': '实用深邃的厨具，注重品质',
+                    'entrance': '神秘深邃的玄关设计，摆放深色装饰品',
+                    'balcony': '种植神秘的植物，摆放深色装饰',
+                    'car': '深邃神秘的内饰，性能优越',
+                    'custom': '设计神秘深邃的空间，突出层次感'
+                },
+                '射手座': {
+                    'desk': '开放自由的工作空间，摆放旅行纪念品',
+                    'bed': '舒适自由的床品，色彩明快',
+                    'livingroom': '开放自由的空间，摆放旅行装饰品',
+                    'kitchen': '多样化的厨具，尝试国际料理',
+                    'entrance': '开放自由的玄关设计，摆放旅行装饰品',
+                    'balcony': '种植多样化的植物，摆放旅行装饰',
+                    'car': '自由舒适的内饰，适合长途旅行',
+                    'custom': '设计开放自由的空间，突出旅行元素'
+                },
+                '摩羯座': {
+                    'desk': '稳重实用的工作空间，注重功能性',
+                    'bed': '稳重舒适的床品，注重品质',
+                    'livingroom': '稳重实用的空间，摆放经典装饰品',
+                    'kitchen': '实用稳重的厨具，注重品质',
+                    'entrance': '稳重实用的玄关设计，摆放经典装饰品',
+                    'balcony': '种植实用的植物，摆放经典装饰',
+                    'car': '稳重实用的内饰，注重品质',
+                    'custom': '设计稳重实用的空间，突出经典感'
+                }
+            };
+            return suggestions[constellationName][sceneType] || '根据个人喜好自由设计';
+        }
+
+        // 性别场景建议
+        function getGenderSceneSuggestion(gender, sceneType) {
+            const suggestions = {
+                'male': {
+                    'desk': '注重效率和功能性，摆放简约大气的装饰',
+                    'bed': '简洁舒适的睡眠环境，注重实用性',
+                    'livingroom': '宽敞大气的空间，摆放运动或科技相关装饰',
+                    'kitchen': '实用高效的厨具，注重功能性',
+                    'entrance': '简洁大方的玄关设计，摆放简约装饰',
+                    'balcony': '种植生命力旺盛的植物，摆放运动器材',
+                    'car': '动感时尚的内饰，注重性能',
+                    'custom': '设计简约大气的空间，突出功能性'
+                },
+                'female': {
+                    'desk': '温馨舒适的工作环境，摆放精致装饰品',
+                    'bed': '柔软舒适的睡眠环境，注重细节',
+                    'livingroom': '温馨舒适的空间，摆放艺术或花卉装饰',
+                    'kitchen': '美观实用的厨具，注重色彩搭配',
+                    'entrance': '温馨精致的玄关设计，摆放花卉装饰',
+                    'balcony': '种植色彩丰富的花卉，摆放精致装饰',
+                    'car': '舒适精致的内饰，注重美观',
+                    'custom': '设计温馨精致的空间，突出美感'
+                }
+            };
+            return suggestions[gender][sceneType] || '根据个人喜好自由设计';
+        }
+
+        // 综合五行修补建议
+        function generateComprehensiveSuggestion(userName, genderText, wuXingCount, shortageInfo, constellation) {
+            const { shortage, weak, strong } = shortageInfo;
+            let suggestion = `尊敬的${userName}（${genderText}，${constellation.name}），根据你的八字命局分析，`;
+
+            // 五行缺失建议
+            if (shortage.length > 0) {
+                suggestion += `命局中缺失【${shortage.join('、')}】五行，建议通过以下方式补充：\n`;
+                shortage.forEach(element => {
+                    suggestion += `· ${element}行：${getElementSuggestion(element, '补')}；\n`;
+                });
+            }
+
+            // 五行偏弱建议
+            if (weak.length > 0) {
+                suggestion += `命局中【${weak.join('、')}】五行偏弱，建议通过以下方式强化：\n`;
+                weak.forEach(element => {
+                    suggestion += `· ${element}行：${getElementSuggestion(element, '强')}；\n`;
+                });
+            }
+
+            // 五行偏强建议
+            if (strong.length > 0) {
+                suggestion += `命局中【${strong.join('、')}】五行偏强，建议通过以下方式调和：\n`;
+                strong.forEach(element => {
+                    suggestion += `· ${element}行：${getElementSuggestion(element, '调')}；\n`;
+                });
+            }
+
+            // 五行均衡建议
+            if (shortage.length === 0 && weak.length === 0 && strong.length === 0) {
+                suggestion += `命局五行均衡，无需刻意调整，建议保持自然状态，通过以下方式维持平衡：\n`;
+                suggestion += `· 保持良好的生活习惯和心态；\n`;
+                suggestion += `· 根据季节变化适当调整饮食和作息；\n`;
+                suggestion += `· 定期进行适当的运动和休息。\n`;
+            }
+
+            // 结合星座建议
+            suggestion += `结合你的${constellation.name}特质，建议：${getConstellationSuggestion(constellation.name, '补')}。\n`;
+
+            // 结合性别建议
+            suggestion += `结合你的${genderText}特质，建议：${genderText === '男' ? '适当增强阳刚之气，如多参与户外运动、保持积极向上的心态' : '适当增强阴柔之美，如注重内在修养、保持温和的心态'}。\n`;
+
+            // 总结
+            suggestion += `以上建议仅供参考，实际调理应结合个人具体情况和生活环境进行适当调整。`;
+
+            return suggestion;
+        }
+
+        // 五行元素通用建议
+        function getElementSuggestion(element, type) {
+            const suggestions = {
+                '金': {
+                    '补': '佩戴金属饰品、多穿白色/银色衣物、朝向西北方',
+                    '强': '减少金属饰品、增加木质物品、朝向东南方',
+                    '调': '保持金属饰品适量、搭配木质物品平衡'
+                },
+                '木': {
+                    '补': '佩戴木质饰品、多穿绿色衣物、朝向东南方',
+                    '强': '减少木质饰品、增加陶瓷物品、朝向西南方',
+                    '调': '保持木质饰品适量、搭配陶瓷物品平衡'
+                },
+                '水': {
+                    '补': '佩戴水晶饰品、多穿黑色/蓝色衣物、朝向北方',
+                    '强': '减少水相关饰品、增加红色物品、朝向南方',
+                    '调': '保持水相关饰品适量、搭配红色物品平衡'
+                },
+                '火': {
+                    '补': '佩戴红色饰品、多穿红色/橙色衣物、朝向南方',
+                    '强': '减少红色饰品、增加黑色物品、朝向北方',
+                    '调': '保持红色饰品适量、搭配黑色物品平衡'
+                },
+                '土': {
+                    '补': '佩戴玉石饰品、多穿黄色/棕色衣物、朝向西南方',
+                    '强': '减少土相关饰品、增加绿色物品、朝向东南方',
+                    '调': '保持土相关饰品适量、搭配绿色物品平衡'
+                }
+            };
+            return suggestions[element][type] || '保持自然状态即可';
+        }
+    </script>
+</body>
+</html>
